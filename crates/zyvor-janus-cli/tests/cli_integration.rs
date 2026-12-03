@@ -460,3 +460,47 @@ fn cli_run_prints_jct_and_slo_and_accepts_new_schedulers() {
         "{stdout}"
     );
 }
+
+#[test]
+fn cli_run_scheduler_flag_overrides_the_config() {
+    let config = repo_root().join("configs/clusters/small_h100.yaml");
+    let report = std::env::temp_dir().join(format!("janus-override-{}.json", std::process::id()));
+    let metrics = report.with_extension("metrics.json");
+    let output = zyvor_janus()
+        .args(["run", "--config", config.to_str().expect("utf8 path")])
+        .args(["--scheduler", "easy", "--report-output"])
+        .arg(&report)
+        .arg("--output")
+        .arg(&metrics)
+        .output()
+        .expect("spawn zyvor-janus");
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let json = std::fs::read_to_string(&report).expect("report written");
+    assert!(json.contains("\"scheduler\": \"easy\""), "{json}");
+    let _ = std::fs::remove_file(report);
+    let _ = std::fs::remove_file(metrics);
+}
+
+#[test]
+fn cli_reports_its_version_and_unschedulable_jobs() {
+    let output = zyvor_janus().arg("--version").output().expect("spawn");
+    assert!(output.status.success());
+    let config = repo_root().join("configs/clusters/single_gpu.yaml");
+    let metrics = std::env::temp_dir().join(format!("janus-unsched-{}.json", std::process::id()));
+    let output = zyvor_janus()
+        .args([
+            "run",
+            "--config",
+            config.to_str().expect("utf8 path"),
+            "--output",
+        ])
+        .arg(&metrics)
+        .output()
+        .expect("spawn zyvor-janus");
+    assert!(String::from_utf8_lossy(&output.stdout).contains("jobs unschedulable: 4"));
+    let _ = std::fs::remove_file(metrics);
+}

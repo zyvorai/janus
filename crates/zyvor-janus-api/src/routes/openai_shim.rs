@@ -38,6 +38,10 @@ fn default_max_tokens() -> i64 {
     128
 }
 
+/// The reply is delayed in proportion to `max_tokens`, so an unbounded value
+/// would hold the request open indefinitely.
+const MAX_OUTPUT_TOKENS: i64 = 131_072;
+
 /// Port of Python's `_require_api_key` -- deliberately its own check, not
 /// the blanket `/api/*` bearer middleware (auth.rs), so this route's error
 /// text and credential handling stay independent even though today both
@@ -219,6 +223,11 @@ pub async fn chat_completions(
     Json(body): Json<ChatCompletionRequest>,
 ) -> Result<Response, ApiError> {
     check_rate_limit(&state, &addr.ip().to_string())?;
+    if !(0..=MAX_OUTPUT_TOKENS).contains(&body.max_tokens) {
+        return Err(ApiError::bad_request(format!(
+            "max_tokens must be between 0 and {MAX_OUTPUT_TOKENS}"
+        )));
+    }
 
     let (input_tokens, default_output) = estimate_tokens(&body.messages);
     let output_tokens = if body.max_tokens != 0 {

@@ -150,6 +150,30 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn shim_rejects_out_of_range_max_tokens() {
+        let app = build_app(test_state()).layer(axum::extract::connect_info::MockConnectInfo(
+            std::net::SocketAddr::from(([127, 0, 0, 1], 40000)),
+        ));
+        for (max_tokens, want) in [
+            (-1_i64, StatusCode::BAD_REQUEST),
+            (1_000_000_000_000, StatusCode::BAD_REQUEST),
+            (8, StatusCode::OK),
+        ] {
+            let req = Request::builder()
+                .method(Method::POST)
+                .uri("/v1/chat/completions")
+                .header(header::AUTHORIZATION, format!("Bearer {KEY}"))
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({"model": "llama-70b", "max_tokens": max_tokens}).to_string(),
+                ))
+                .unwrap();
+            let resp = app.clone().oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), want, "max_tokens {max_tokens}");
+        }
+    }
+
+    #[tokio::test]
     async fn health_is_public_but_api_needs_the_bearer_token() {
         let (s, v) = call(Method::GET, "/api/health", None, None).await;
         assert_eq!((s, v["status"].as_str()), (StatusCode::OK, Some("ok")));
