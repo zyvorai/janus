@@ -15,6 +15,13 @@ pub enum GpuSelectionPolicy {
     BestFit,
 }
 
+struct MigPlan {
+    /// Free slices taken as they are.
+    existing: Vec<String>,
+    /// A GPU to repartition, and into how many slices.
+    reconfigure: Option<(String, u32)>,
+}
+
 #[derive(Debug)]
 pub struct ResourceManager {
     pub mig_registry: Option<MigProfileRegistry>,
@@ -139,32 +146,61 @@ impl ResourceManager {
     }
 
     fn can_place_mig(&self, cluster: &Cluster, job: &Job) -> bool {
-        let Some(registry) = &self.mig_registry else {
-            return false;
+        self.plan_mig(cluster, job).is_some()
+    }
+
+    /// Chooses the slices a MIG job would take. `can_place` and `allocate`
+    /// both go through here so they cannot disagree. At most one GPU is
+    /// repartitioned per job.
+    fn plan_mig(&self, cluster: &Cluster, job: &Job) -> Option<MigPlan> {
+        let registry = self.mig_registry.as_ref()?;
+        let profile = job.mig_profile_name()?;
+        let spec = registry.profile(profile).ok()?;
+        let needed = job.mig_slices_needed() as usize;
+        let gpus: Vec<_> = cluster
+            .all_gpus()
+            .filter(|g| {
+                g.mig_capable
+                    && memory_eligible(g, job)
+                    && gpu_type_matches(g, job)
+                    && site_matches(cluster, g, job)
+            })
+            .collect();
+        let free_slices = |skip: Option<&str>| -> Vec<String> {
+            gpus.iter()
+                .filter(|g| Some(g.id.as_str()) != skip)
+                .flat_map(|g| &g.slices)
+                .filter(|s| s.profile == profile && s.is_free())
+                .map(|s| s.id.clone())
+                .collect()
         };
-        let profile = match job.mig_profile_name() {
-            Some(p) => p,
-            None => return false,
-        };
-        if registry.profile(profile).is_err() {
-            return false;
+
+        let mut existing = free_slices(None);
+        if existing.len() >= needed {
+            existing.truncate(needed);
+            return Some(MigPlan {
+                existing,
+                reconfigure: None,
+            });
         }
-        let needed = job.mig_slices_needed();
-        let mut available = 0u32;
-        for gpu in cluster.all_gpus() {
-            if !gpu.mig_capable {
-                continue;
-            }
-            available += gpu.free_mig_slice_count(profile);
-            if gpu.is_fully_idle() {
-                if let Ok(spec) = registry.profile(profile) {
-                    if gpu.slices.is_empty() || gpu.active_mig_profile.as_deref() != Some(profile) {
-                        available += spec.max_per_gpu;
-                    }
+
+        let count = needed.min(spec.max_per_gpu as usize);
+        gpus.iter()
+            // A whole-GPU job leaves `slices` empty but holds the device.
+            .filter(|g| g.running_job_id.is_none() && g.is_fully_idle())
+            .find_map(|g| {
+                // Repartitioning replaces this GPU's slices, so only slices
+                // on other GPUs can be combined with the new ones.
+                let mut others = free_slices(Some(&g.id));
+                if others.len() + count < needed {
+                    return None;
                 }
-            }
-        }
-        available >= needed
+                others.truncate(needed - count);
+                Some(MigPlan {
+                    existing: others,
+                    reconfigure: Some((g.id.clone(), count as u32)),
+                })
+            })
     }
 
     fn allocate_mig(
@@ -181,61 +217,25 @@ impl ResourceManager {
             .ok_or_else(|| SimError::Config("MIG job missing mig_profile".into()))?;
         registry.profile(profile)?;
         let needed = job.mig_slices_needed();
-        let mut selected = Vec::new();
+        let plan = self
+            .plan_mig(cluster, job)
+            .ok_or(SimError::InsufficientGpus {
+                need: needed,
+                available: 0,
+            })?;
+        let mut selected = plan.existing;
         let mut reconfig_delay = 0.0;
 
-        for gpu in cluster.all_gpus() {
-            for slice in &gpu.slices {
-                if slice.profile == profile && slice.is_free() {
-                    selected.push(slice.id.clone());
-                    if selected.len() == needed as usize {
-                        break;
-                    }
-                }
-            }
-            if selected.len() == needed as usize {
-                break;
-            }
-        }
-
-        if selected.len() < needed as usize {
-            let gpu_id = cluster
-                .all_gpus()
-                .find(|g| {
-                    g.mig_capable && g.is_fully_idle() && g.free_mig_slice_count(profile) < needed
-                })
-                .map(|g| g.id.clone());
-
-            if let Some(gpu_id) = gpu_id {
-                reconfigure_gpu(
-                    cluster
-                        .all_gpus_mut()
-                        .find(|g| g.id == gpu_id)
-                        .expect("gpu must exist"),
-                    profile,
-                    needed,
-                    registry,
-                )?;
-                cluster.mig_reconfigs += 1;
-                reconfig_delay = registry.reconfig_seconds;
-                if let Some(gpu) = cluster.all_gpus().find(|g| g.id == gpu_id) {
-                    for slice in &gpu.slices {
-                        if slice.profile == profile && slice.is_free() {
-                            selected.push(slice.id.clone());
-                            if selected.len() == needed as usize {
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if selected.len() != needed as usize {
-            return Err(SimError::InsufficientGpus {
-                need: needed,
-                available: selected.len() as u32,
-            });
+        if let Some((gpu_id, count)) = plan.reconfigure {
+            let gpu = cluster
+                .all_gpus_mut()
+                .find(|g| g.id == gpu_id)
+                .expect("gpu must exist");
+            reconfigure_gpu(gpu, profile, count, registry)?;
+            let missing = needed as usize - selected.len();
+            selected.extend(gpu.slices.iter().take(missing).map(|s| s.id.clone()));
+            cluster.mig_reconfigs += 1;
+            reconfig_delay = registry.reconfig_seconds;
         }
 
         Ok(Placement {
@@ -594,6 +594,59 @@ mod tests {
                 assert_eq!(p.gpu_ids, ["node-a-g0", "node-a-g1"]);
             }
         }
+    }
+
+    fn two_mig_gpu_cluster() -> Cluster {
+        let mut cluster = mig_gpu_cluster();
+        let mut second = cluster.nodes[0].gpus[0].clone();
+        second.id = "gpu-1".into();
+        cluster.nodes[0].gpus.push(second);
+        cluster
+    }
+
+    fn mig_job(count: u32) -> Job {
+        let mut job = Job::new("m", "mig", 0.0, 10.0, 1);
+        job.mig_profile = Some("1g.10gb".into());
+        job.mig_count = Some(count);
+        job
+    }
+
+    #[test]
+    fn mig_job_respects_gpu_type() {
+        let mut job = mig_job(1);
+        job.gpu_type = Some("NOT_A_GPU".into());
+        assert!(!ResourceManager::with_mig(mig_registry()).can_place(&mig_gpu_cluster(), &job));
+    }
+
+    #[test]
+    fn idle_partitioned_gpu_can_be_resliced_for_a_larger_job() {
+        let rm = ResourceManager::with_mig(mig_registry());
+        let mut cluster = mig_gpu_cluster();
+        rm.allocate(&mut cluster, &mig_job(1), 0.0).unwrap();
+
+        assert!(rm.can_place(&cluster, &mig_job(3)));
+        let p = rm.allocate(&mut cluster, &mig_job(3), 0.0).unwrap();
+        assert_eq!(p.gpu_ids.len(), 3);
+    }
+
+    #[test]
+    fn mig_allocation_never_lists_a_slice_twice() {
+        let rm = ResourceManager::with_mig(mig_registry());
+        let mut cluster = two_mig_gpu_cluster();
+        rm.allocate(&mut cluster, &mig_job(1), 0.0).unwrap();
+
+        let p = rm.allocate(&mut cluster, &mig_job(3), 0.0).unwrap();
+        let unique: std::collections::HashSet<_> = p.gpu_ids.iter().collect();
+        assert_eq!(unique.len(), 3, "{p:?}");
+    }
+
+    #[test]
+    fn mig_can_place_agrees_with_allocate() {
+        // Eight slices need two repartitions, which one placement cannot do.
+        let rm = ResourceManager::with_mig(mig_registry());
+        let mut cluster = two_mig_gpu_cluster();
+        assert!(!rm.can_place(&cluster, &mig_job(8)));
+        assert!(rm.allocate(&mut cluster, &mig_job(8), 0.0).is_err());
     }
 
     #[test]
