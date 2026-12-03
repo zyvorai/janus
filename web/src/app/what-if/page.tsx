@@ -101,19 +101,18 @@ export default function WhatIfPage() {
 
   const winners = useMemo(() => {
     if (!rows.length) return null;
-    let makespan = "—";
-    let ttft = "—";
-    let gpu = "—";
-    let cost = "—";
-    for (const row of rows) {
-      const m = metricsOf(row);
-      const sch = String(row.scheduler);
-      if (m?.makespan != null && m.makespan === ranges.bestMakespan) makespan = sch;
-      if (m?.ttft_p50 != null && m.ttft_p50 === ranges.bestTtft) ttft = sch;
-      if (m?.gpu_utilization != null && m.gpu_utilization === ranges.bestGpu) gpu = sch;
-      if (costOf(row) === ranges.bestCost) cost = sch;
-    }
-    return { makespan, ttft, gpu, cost };
+    const pick = (value: (row: (typeof rows)[number]) => number | null | undefined, best: number) => {
+      const names = rows.filter((row) => value(row) === best).map((row) => String(row.scheduler));
+      if (!names.length) return "—";
+      if (names.length === 1) return names[0];
+      return names.length === rows.length ? "Tie" : `Tie: ${names.join(", ")}`;
+    };
+    return {
+      makespan: pick((row) => metricsOf(row)?.makespan, ranges.bestMakespan),
+      ttft: pick((row) => metricsOf(row)?.ttft_p50, ranges.bestTtft),
+      gpu: pick((row) => metricsOf(row)?.gpu_utilization, ranges.bestGpu),
+      cost: pick((row) => costOf(row), ranges.bestCost),
+    };
   }, [rows, ranges]);
 
   return (

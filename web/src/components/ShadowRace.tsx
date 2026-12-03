@@ -39,8 +39,8 @@ function tallySteps(steps: ShadowStepEvent[], side: "primary" | "shadow"): LaneT
         tally.scheduled += 1;
         tally.running += 1;
       }
-      if (d.kind === "job_complete") {
-        tally.completed += 1;
+      if (d.kind === "job_complete") tally.completed += 1;
+      if (["job_complete", "job_preempted", "job_failure", "job_failure_final"].includes(d.kind)) {
         tally.running = Math.max(0, tally.running - 1);
       }
       tally.feed.push({

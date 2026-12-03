@@ -108,7 +108,7 @@ export function TopologyView({ snapshot }: { snapshot: ClusterSnapshot | null })
     <Card title="GPU Topology" description={`${gpuCount} GPUs across ${snapshot.nodes.length} node(s)`}>
       <div
         className="topology-flow rounded-hs border border-hs-border"
-        style={{ backgroundColor: theme.surfaceCode, minHeight }}
+        style={{ backgroundColor: theme.surfaceCode, height: minHeight }}
       >
         <ReactFlowProvider>
           <TopologyFlow snapshot={snapshot} />
