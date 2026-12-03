@@ -14,7 +14,7 @@ function cumulativeWait(metrics: SimulationMetrics): number {
 }
 
 export function MetricsDashboard({ metrics }: { metrics: SimulationMetrics | null }) {
-  if (!metrics) return <Card title="Metrics">Run not complete.</Card>;
+  if (!metrics) return <Card title="Metrics">No metrics yet. They appear when a run completes.</Card>;
 
   const meanWait = cumulativeWait(metrics);
   const unschedulable = metrics.jobs_unschedulable ?? 0;

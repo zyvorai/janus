@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Web dashboard fixes
+
+- The GPU topology graph was blank (its container had no height).
+- Metric tiles, replay scrubber labels and hero links were unstyled; the 404 page was unreadable.
+- On phones the dashboard and run pages scrolled sideways and the wrapped navigation bar cut across its own buttons.
+- Shadow race counted a preempted or crashed job as still running; a what-if tie was reported as a win for the last row.
+
 ### Round 3
 
 Added (sources in `docs/RESEARCH.md`, usage in `docs/workload_and_load.md`):

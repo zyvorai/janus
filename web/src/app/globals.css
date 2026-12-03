@@ -322,6 +322,7 @@
 .run-detail-grid {
   display: grid;
   gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 1024px) {
@@ -511,7 +512,7 @@
 .sim-layout {
   display: grid;
   gap: 1rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: 1.25rem;
 }
 @media (min-width: 960px) {
@@ -1086,5 +1087,54 @@
   .shadow-live-pill,
   body::before {
     animation: none !important;
+  }
+}
+
+/* Metric tiles */
+.metrics-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+}
+
+/* Hero actions */
+.hero .sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Replay scrubber */
+.replay-scrubber {
+  margin-bottom: 0.75rem;
+}
+.replay-scrubber-track {
+  width: 100%;
+}
+.replay-scrubber-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Narrow screens: wide tables scroll inside their card, and the wrapped nav is a card, not an oval */
+.acts > *,
+.qa > * {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .qa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .topbar {
+    border-radius: var(--radius-liquid);
+  }
+}
+@media (max-width: 640px) {
+  .sim-flow-gpus {
+    left: 56%;
   }
 }
