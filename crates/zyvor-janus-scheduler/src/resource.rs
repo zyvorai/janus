@@ -367,8 +367,9 @@ fn select_nvlink_coherent(
     free: &[&zyvor_janus_model::models::Gpu],
     per_node: u32,
 ) -> Option<(Vec<String>, bool)> {
-    use std::collections::HashMap;
-    let mut by_group: HashMap<Option<u32>, Vec<&zyvor_janus_model::models::Gpu>> = HashMap::new();
+    use std::collections::BTreeMap;
+    // Ordered, so that equally good groups resolve the same way on every run.
+    let mut by_group: BTreeMap<Option<u32>, Vec<&zyvor_janus_model::models::Gpu>> = BTreeMap::new();
     for gpu in free {
         by_group.entry(gpu.nvlink_group).or_default().push(*gpu);
     }
@@ -421,8 +422,8 @@ fn select_gpus_best_fit(cluster: &Cluster, job: &Job) -> Option<Vec<String>> {
         return None;
     }
 
-    use std::collections::HashMap;
-    let mut by_node: HashMap<String, Vec<&zyvor_janus_model::models::Gpu>> = HashMap::new();
+    use std::collections::BTreeMap;
+    let mut by_node: BTreeMap<String, Vec<&zyvor_janus_model::models::Gpu>> = BTreeMap::new();
     for gpu in free {
         by_node.entry(gpu.node_id.clone()).or_default().push(gpu);
     }
@@ -465,38 +466,38 @@ fn select_gpus_best_fit(cluster: &Cluster, job: &Job) -> Option<Vec<String>> {
 }
 
 /// Prefer placing all GPUs within one NVLink domain; fall back to scatter.
+/// A domain is local to its node: `nvlink_group` numbers repeat across nodes.
 fn select_gpus_topology_aware(cluster: &Cluster, job: &Job) -> Option<(Vec<String>, bool)> {
     let free = eligible_free_gpus(cluster, job);
     if free.len() < job.gpu_count as usize {
         return None;
     }
 
-    use std::collections::HashMap;
-    let mut by_group: HashMap<Option<u32>, Vec<&zyvor_janus_model::models::Gpu>> = HashMap::new();
+    use std::collections::BTreeMap;
+    let mut by_domain: BTreeMap<(&str, Option<u32>), Vec<&zyvor_janus_model::models::Gpu>> =
+        BTreeMap::new();
     for gpu in free {
-        by_group.entry(gpu.nvlink_group).or_default().push(gpu);
+        by_domain
+            .entry((gpu.node_id.as_str(), gpu.nvlink_group))
+            .or_default()
+            .push(gpu);
     }
 
-    let mut best_group: Option<Option<u32>> = None;
-    let mut best_len = 0usize;
-    for (group, gpus) in &by_group {
-        if gpus.len() >= job.gpu_count as usize && gpus.len() > best_len {
-            best_len = gpus.len();
-            best_group = Some(*group);
+    // Largest domain that fits; the first in (node, group) order on a tie.
+    let mut best: Option<&Vec<&zyvor_janus_model::models::Gpu>> = None;
+    for gpus in by_domain.values() {
+        if gpus.len() >= job.gpu_count as usize && best.is_none_or(|b| gpus.len() > b.len()) {
+            best = Some(gpus);
         }
     }
 
-    if let Some(group) = best_group {
-        let ids: Vec<String> = by_group
-            .get(&group)
-            .expect("group exists")
+    if let Some(gpus) = best {
+        let ids: Vec<String> = gpus
             .iter()
             .take(job.gpu_count as usize)
             .map(|g| g.id.clone())
             .collect();
-        if ids.len() == job.gpu_count as usize {
-            return Some((ids, false));
-        }
+        return Some((ids, false));
     }
 
     select_gpus_scatter(cluster, job).map(|ids| (ids, true))
@@ -540,6 +541,59 @@ mod tests {
                 slices: Vec::new(),
             }],
         }])
+    }
+
+    fn grouped_cluster(nodes: &[(&str, u32, usize)]) -> Cluster {
+        Cluster::new(
+            nodes
+                .iter()
+                .map(|&(id, group, count)| Node {
+                    id: id.into(),
+                    gpus: (0..count)
+                        .map(|i| {
+                            let mut gpu = Gpu::new(format!("{id}-g{i}"), id, "H100", 80.0);
+                            gpu.nvlink_group = Some(group);
+                            gpu
+                        })
+                        .collect(),
+                })
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn nvlink_domain_does_not_span_nodes_that_reuse_a_group_number() {
+        // Group 0 totals four free GPUs, but only node-c holds three together.
+        let mut cluster = grouped_cluster(&[("node-a", 0, 2), ("node-b", 0, 2), ("node-c", 1, 3)]);
+        let mut job = Job::new("j1", "net", 0.0, 10.0, 3);
+        job.network_bw_gbps = Some(100.0);
+
+        let p = ResourceManager::new()
+            .allocate(&mut cluster, &job, 0.0)
+            .unwrap();
+
+        assert!(p.gpu_ids.iter().all(|id| id.starts_with("node-c")), "{p:?}");
+        assert_eq!(p.runtime_multiplier, 1.0);
+    }
+
+    #[test]
+    fn equally_good_domains_resolve_the_same_way_every_time() {
+        let mut job = Job::new("j1", "net", 0.0, 10.0, 2);
+        job.network_bw_gbps = Some(100.0);
+        let mut gang = job.clone();
+        gang.gang_enabled = true;
+        gang.gang_size_nodes = Some(1);
+        let plain = Job::new("j2", "plain", 0.0, 10.0, 2);
+
+        let rm = ResourceManager::new();
+        let best_fit = ResourceManager::new().with_gpu_selection(GpuSelectionPolicy::BestFit);
+        for (rm, job) in [(&rm, &job), (&rm, &gang), (&best_fit, &plain)] {
+            for _ in 0..32 {
+                let mut cluster = grouped_cluster(&[("node-a", 0, 2), ("node-b", 1, 2)]);
+                let p = rm.allocate(&mut cluster, job, 0.0).unwrap();
+                assert_eq!(p.gpu_ids, ["node-a-g0", "node-a-g1"]);
+            }
+        }
     }
 
     #[test]
