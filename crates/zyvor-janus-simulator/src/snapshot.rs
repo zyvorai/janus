@@ -59,6 +59,9 @@ pub struct ClusterSnapshot {
     pub finished: u32,
     pub node_count: u32,
     pub gpu_count: u32,
+    /// Number of job slots in the RL feature vector.
+    #[serde(default)]
+    pub top_k: usize,
     pub top_jobs: Vec<JobSnapshot>,
     pub queue_jobs: Vec<JobSnapshot>,
     pub running_jobs: Vec<RunningJobSnapshot>,
@@ -179,6 +182,7 @@ impl ClusterSnapshot {
             finished: cluster.finished_jobs.len() as u32,
             node_count: cluster.nodes.len() as u32,
             gpu_count: cluster.gpu_count() as u32,
+            top_k,
             top_jobs,
             queue_jobs,
             running_jobs,
@@ -203,6 +207,8 @@ impl ClusterSnapshot {
             features.push(if job.gang_enabled { 1.0 } else { 0.0 });
             features.push(if job.placeable { 1.0 } else { 0.0 });
         }
+        // Empty queue slots are zeros, so the length is always `obs_size(top_k)`.
+        features.resize(features.len().max(obs_size(self.top_k)), 0.0);
         features
     }
 }
@@ -216,6 +222,13 @@ mod tests {
     use super::*;
     use zyvor_janus_model::cluster::Cluster;
     use zyvor_janus_model::models::{Gpu, Job, Node};
+
+    #[test]
+    fn feature_vector_is_padded_when_queue_is_shorter_than_top_k() {
+        let cluster = Cluster::new(Vec::new());
+        let snap = ClusterSnapshot::from_cluster(&cluster, 8, &[]);
+        assert_eq!(snap.to_feature_vector().len(), obs_size(8));
+    }
 
     #[test]
     fn obs_size_matches_feature_vector_length() {
