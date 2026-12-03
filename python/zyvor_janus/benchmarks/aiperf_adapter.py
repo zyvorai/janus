@@ -89,6 +89,7 @@ def update_profile_yaml(
                 lines.append(f"    {key}: {value}")
             else:
                 lines.append(f"    {key}: {value}")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
     return path
 

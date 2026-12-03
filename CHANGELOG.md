@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### CLI and API fixes
+
+- `run --config` ignored `--scheduler`; it now overrides the config's `scheduler.type`.
+- The run summary says how many jobs were unschedulable, and `--version` works.
+- `aiperf_adapter import` creates the profiles directory instead of failing.
+- The OpenAI shim rejects a negative or oversized `max_tokens` instead of holding the request open.
+
 ### Web dashboard fixes
 
 - The GPU topology graph was blank (its container had no height).

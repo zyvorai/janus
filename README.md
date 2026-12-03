@@ -256,6 +256,7 @@ Janus is a simulator: the OpenAI-compatible shim returns analytical timing, and 
 
 Other limits today:
 
+- The dashboard started from source (`./scripts/run_web_dashboard.sh`) talks to the older Python API. It ignores "Shadow vs", and does not serve load sweeps, workload generation or WebSocket tickets. These are in the Rust API that the container images run.
 - The web API keeps run history in memory, so restarting it clears the run list.
 - [`deploy/kubernetes/job.example.yaml`](deploy/kubernetes/job.example.yaml) does not work with the current API image: it calls Python, which that image does not contain. Run batch simulations with the CLI or through the API.
 

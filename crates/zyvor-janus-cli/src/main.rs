@@ -15,6 +15,7 @@ use zyvor_janus_config::{
 #[derive(Parser)]
 #[command(
     name = "zyvor-janus",
+    version,
     about = "Zyvor Janus GPU cluster scheduler simulator"
 )]
 struct Cli {
@@ -44,9 +45,9 @@ enum Commands {
         /// MIG partition profiles directory
         #[arg(long, default_value = "configs/mig")]
         mig_profiles_dir: PathBuf,
-        /// Scheduler policy to simulate (with --zynera-bundle; --config uses its own scheduler.type)
-        #[arg(long, default_value = "fifo", value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare"])]
-        scheduler: String,
+        /// Scheduler policy to simulate. Overrides the config's scheduler.type; with --zynera-bundle the default is fifo
+        #[arg(long, value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare"])]
+        scheduler: Option<String>,
         /// Write metrics JSON to this path
         #[arg(short, long)]
         output: Option<PathBuf>,
@@ -216,6 +217,12 @@ fn print_metrics(metrics: zyvor_janus_metrics::SimulationMetrics, output: Option
         "  jobs completed:    {}/{}",
         metrics.jobs_completed, metrics.jobs_total
     );
+    if metrics.jobs_unschedulable > 0 {
+        println!(
+            "  jobs unschedulable: {} (still waiting when the simulation ended)",
+            metrics.jobs_unschedulable
+        );
+    }
     if metrics.mig_reconfigs > 0 {
         println!("  mig reconfigs:     {}", metrics.mig_reconfigs);
     }
@@ -407,10 +414,10 @@ fn main() {
                     &gpu_type_registry,
                     &hardware_profiles_dir,
                     &mig_profiles_dir,
-                    &scheduler,
+                    scheduler.as_deref().unwrap_or("fifo"),
                 )
             } else if let Some(config) = config {
-                run_simulation_report_with_options(&config, None, seed)
+                run_simulation_report_with_options(&config, scheduler.as_deref(), seed)
             } else {
                 eprintln!("error: provide --config or --zynera-bundle");
                 std::process::exit(1);

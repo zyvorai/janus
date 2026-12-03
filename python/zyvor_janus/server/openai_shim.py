@@ -43,7 +43,8 @@ class ChatCompletionRequest(BaseModel):
     model: str
     messages: list[ChatMessage] = Field(default_factory=list)
     stream: bool = False
-    max_tokens: int = 128
+    # The reply is delayed in proportion to max_tokens, so it has to be bounded.
+    max_tokens: int = Field(128, ge=0, le=131_072)
 
 
 def _estimate_tokens(messages: list[ChatMessage]) -> tuple[int, int]:
