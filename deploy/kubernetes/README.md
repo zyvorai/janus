@@ -56,6 +56,7 @@ kind load docker-image zyvor-janus-api:0.1.0 zyvor-janus-web:0.1.0 --name zyvor-
 # 4. Configure auth (see "2. Configure auth" below) and deploy (see "3. Deploy" below)
 cd deploy/kubernetes
 cp secret.example.yaml secret.yaml   # edit credentials
+kubectl apply -f namespace.yaml      # the Secret needs the namespace
 kubectl apply -f secret.yaml
 kubectl apply -k .
 kubectl -n zyvor-janus rollout status deploy/zyvor-janus-api
@@ -88,7 +89,7 @@ open http://zyvor-janus.example.com
 minikube start -p zyvor-janus
 eval $(minikube -p zyvor-janus docker-env)   # build directly into minikube's runtime
 ./deploy/build-images.sh                  # skip `kind load` — no separate load step needed
-kubectl apply -f secret.yaml && kubectl apply -k .
+kubectl apply -f namespace.yaml && kubectl apply -f secret.yaml && kubectl apply -k .
 minikube -p zyvor-janus service zyvor-janus-web -n zyvor-janus --url
 ```
 
@@ -108,6 +109,7 @@ cd deploy/kubernetes
 cp secret.example.yaml secret.yaml
 # Edit ZYVOR_JANUS_DASHBOARD_PASSWORD, ZYVOR_JANUS_AUTH_SECRET,
 # ZYVOR_JANUS_API_KEY, and ZYVOR_JANUS_WS_TICKET_SECRET
+kubectl apply -f namespace.yaml
 kubectl apply -f secret.yaml
 ```
 
@@ -158,6 +160,8 @@ Cluster YAML configs are baked into the API image under `configs/` at build time
 
 ## CLI-only batch job
 
+> **Not working today:** `job.example.yaml` runs `python` inside the API image, which is now a Rust binary without Python. Use the web UI, `POST /api/runs`, or the CLI from a source build instead.
+
 Apply [`job.example.yaml`](job.example.yaml) for a one-off simulation, or:
 
 ```bash
@@ -179,6 +183,5 @@ Note: this Job is applied directly (`kubectl apply -f`), not through `kubectl ap
 ## Teardown
 
 ```bash
-kubectl delete -k deploy/kubernetes
-kubectl delete -f deploy/kubernetes/secret.yaml
+kubectl delete -k deploy/kubernetes   # deletes the namespace, including the Secret and run outputs
 ```

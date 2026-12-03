@@ -12,7 +12,7 @@ See also: [UI roadmap](ui_roadmap.md) · [Architecture](architecture.md) · [Web
 |-------------|-------|
 | Rust toolchain | `cargo` — builds the simulation core and PyO3 extension |
 | Python ≥ 3.10 | Managed via `.venv` (do **not** use macOS system Python 3.9) |
-| Node.js ≥ 18 | For the web UI only (`web/`) |
+| Node.js ≥ 20.9 | For the web UI only (`web/`) |
 | `maturin` | Installed into `.venv` by setup script |
 
 ---
@@ -108,7 +108,7 @@ Options (passed through to the Python entry point):
 source .venv/bin/activate
 python python/examples/live_dashboard.py --config configs/clusters/small_h100.yaml
 python -m zyvor_janus.dashboard --config configs/clusters/small_h100.yaml
-zynera-sim-dashboard --config configs/clusters/small_h100.yaml   # after pip install -e .
+zyvor-janus-dashboard --config configs/clusters/small_h100.yaml   # after pip install -e .
 ```
 
 ### How it works
@@ -177,7 +177,7 @@ API_PORT=9000 UI_PORT=3001 ./scripts/run_web_dashboard.sh
 
 ### Login
 
-Default credentials: **Admin** / **Admin@321**. Override with `ZYVOR_JANUS_DASHBOARD_USER` and `ZYVOR_JANUS_DASHBOARD_PASSWORD`. Sessions are stored in an httpOnly cookie (7-day expiry).
+Default credentials: **Admin** / **Admin@321**. Override with `ZYVOR_JANUS_DASHBOARD_USER` and `ZYVOR_JANUS_DASHBOARD_PASSWORD`; the `run_web_dashboard.sh` and `run_web_ui.sh` scripts only honour them when `ZYVOR_JANUS_AUTH_CUSTOM=1` is also set. Sessions are stored in an httpOnly cookie (7-day expiry).
 
 ---
 
