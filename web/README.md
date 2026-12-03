@@ -39,7 +39,7 @@ Custom ports: `API_PORT=9000 UI_PORT=3001 ./scripts/run_web_dashboard.sh`
 
 ## Stack
 
-- Next.js 14, React, TypeScript, Tailwind CSS
+- Next.js, React, TypeScript, Tailwind CSS
 - Recharts (metrics), React Flow (topology), Zustand (replay state)
 - Proxies `/api` and `/ws` to FastAPI on port 8080
 - OpenAI-compatible shim is served by the API at `/v1` (see [docs/openai_shim.md](../docs/openai_shim.md))
@@ -74,7 +74,7 @@ Default credentials (override via env for production):
 ```bash
 ./scripts/run_web_dashboard.sh
 # or override:
-ZYVOR_JANUS_DASHBOARD_USER=Admin ZYVOR_JANUS_DASHBOARD_PASSWORD='your-secret' ./scripts/run_web_dashboard.sh
+ZYVOR_JANUS_AUTH_CUSTOM=1 ZYVOR_JANUS_DASHBOARD_USER=Admin ZYVOR_JANUS_DASHBOARD_PASSWORD='your-secret' ./scripts/run_web_dashboard.sh
 ```
 
 Sessions use an httpOnly cookie (7-day expiry). Unauthenticated users are redirected to `/login`.
