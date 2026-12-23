@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 mod bestfit;
+mod carbon;
 mod common;
 mod easy;
 mod fairshare;
@@ -13,6 +14,7 @@ mod sjf;
 mod zynera;
 
 pub use bestfit::BestFitScheduler;
+pub use carbon::CarbonAwareScheduler;
 pub use easy::EasyBackfillScheduler;
 pub use fairshare::FairShareScheduler;
 pub use fifo::FifoScheduler;

@@ -46,7 +46,7 @@ enum Commands {
         #[arg(long, default_value = "configs/mig")]
         mig_profiles_dir: PathBuf,
         /// Scheduler policy to simulate. Overrides the config's scheduler.type; with --zynera-bundle the default is fifo
-        #[arg(long, value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare"])]
+        #[arg(long, value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare", "carbon"])]
         scheduler: Option<String>,
         /// Write metrics JSON to this path
         #[arg(short, long)]
@@ -93,9 +93,9 @@ enum Commands {
         /// Simulation config YAML (add a `failure:` section to get seed variation)
         #[arg(short, long)]
         config: PathBuf,
-        #[arg(long, default_value = "fifo", value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare"])]
+        #[arg(long, default_value = "fifo", value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare", "carbon"])]
         baseline: String,
-        #[arg(long, value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare"])]
+        #[arg(long, value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare", "carbon"])]
         candidate: String,
         /// Number of seeds (first-seed, first-seed+1, ...)
         #[arg(long, default_value_t = 10)]
@@ -197,7 +197,7 @@ enum Commands {
         #[arg(long, default_value = "configs/profiles")]
         profiles_dir: PathBuf,
         /// Scheduler policy to simulate
-        #[arg(long, default_value = "fifo", value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare"])]
+        #[arg(long, default_value = "fifo", value_parser = ["fifo", "priority", "preemptive", "zynera", "bestfit", "easy", "sjf", "fairshare", "carbon"])]
         scheduler: String,
         /// Write diff report JSON to this path
         #[arg(short, long)]
