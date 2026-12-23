@@ -454,6 +454,20 @@ impl Gpu {
 pub struct Node {
     pub id: String,
     pub gpus: Vec<Gpu>,
+    /// Optional carbon intensity in gCO2eq/kWh. Lower is greener.
+    /// Used by the carbon-aware scheduler. Defaults to 0 (unknown / neutral).
+    #[serde(default)]
+    pub carbon_intensity: f64,
+}
+
+impl Default for Node {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            gpus: Vec::new(),
+            carbon_intensity: 0.0,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
