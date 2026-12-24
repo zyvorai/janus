@@ -458,6 +458,9 @@ pub struct Node {
     /// Used by the carbon-aware scheduler. Defaults to 0 (unknown / neutral).
     #[serde(default)]
     pub carbon_intensity: f64,
+    /// True if the node offers confidential computing (attested GPU).
+    #[serde(default)]
+    pub confidential: bool,
 }
 
 impl Default for Node {
@@ -466,6 +469,7 @@ impl Default for Node {
             id: String::new(),
             gpus: Vec::new(),
             carbon_intensity: 0.0,
+            confidential: false,
         }
     }
 }

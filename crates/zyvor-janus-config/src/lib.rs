@@ -59,7 +59,7 @@ use zyvor_janus_model::models::{Gpu, Job, Node};
 use zyvor_janus_scheduler::resource::{GpuSelectionPolicy, ResourceManager};
 use zyvor_janus_scheduler::Scheduler;
 use zyvor_janus_scheduler::{
-    BestFitScheduler, CarbonAwareScheduler, EasyBackfillScheduler, FairShareScheduler, FifoScheduler, PriorityScheduler,
+    BestFitScheduler, CarbonAwareScheduler, ConfidentialScheduler, EasyBackfillScheduler, FairShareScheduler, FifoScheduler, PriorityScheduler,
     SjfScheduler, ZyneraScheduler,
 };
 use zyvor_janus_simulator::inference::{estimate_inference, InferenceProfile, InferenceRequest};
@@ -486,6 +486,7 @@ pub fn build_cluster(
             id: node_spec.id.clone(),
             gpus,
             carbon_intensity: 0.0,
+            confidential: false,
         });
     }
     let mut nvlink_bw: f64 = 900.0;
@@ -808,6 +809,7 @@ fn build_steppable_engine(
         "sjf" => seed(cluster, SjfScheduler, resource_manager, jobs),
         "fairshare" => seed(cluster, FairShareScheduler, resource_manager, jobs),
         "carbon" => seed(cluster, CarbonAwareScheduler, resource_manager, jobs),
+        "confidential" => seed(cluster, ConfidentialScheduler, resource_manager, jobs),
         other => {
             return Err(ConfigError::Invalid(format!(
                 "unsupported scheduler type '{other}'"
