@@ -516,6 +516,7 @@ pub fn parse_fabric_gpu_nodes(
                 id: node_name.to_string(),
                 gpus,
                 carbon_intensity: 0.0,
+                confidential: false,
             });
         }
     }

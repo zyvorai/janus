@@ -3,6 +3,7 @@
 
 mod bestfit;
 mod carbon;
+mod confidential;
 mod common;
 mod easy;
 mod fairshare;
@@ -15,6 +16,7 @@ mod zynera;
 
 pub use bestfit::BestFitScheduler;
 pub use carbon::CarbonAwareScheduler;
+pub use confidential::ConfidentialScheduler;
 pub use easy::EasyBackfillScheduler;
 pub use fairshare::FairShareScheduler;
 pub use fifo::FifoScheduler;
