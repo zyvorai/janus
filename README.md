@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/janus-banner-dark.png">
-  <img src="docs/social/janus-banner-light.png" width="840" alt="Janus: GPU scheduling research without GPUs. A discrete-event simulator for Kubernetes clusters.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="Janus: GPU scheduling research without GPUs. A discrete-event simulator for Kubernetes clusters.">
 
 [![CI](https://github.com/zyvorai/janus/actions/workflows/rust.yml/badge.svg)](https://github.com/zyvorai/janus/actions/workflows/rust.yml)
 [![Release](https://img.shields.io/github/v/release/zyvorai/janus?label=release&color=0071e3)](https://github.com/zyvorai/janus/releases)
