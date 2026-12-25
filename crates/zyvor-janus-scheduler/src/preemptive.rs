@@ -169,6 +169,7 @@ mod tests {
         Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }])
     }
 
@@ -241,6 +242,7 @@ mod tests {
                 Gpu::new("g0", "n0", "H100", 80.0),
                 Gpu::new("g1", "n0", "H100", 80.0),
             ],
+            ..Default::default()
         }]);
         let mut low_a = Job::new("low-a", "low-a", 0.0, 100.0, 1);
         low_a.priority = 10;

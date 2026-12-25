@@ -10,6 +10,7 @@ fn cluster() -> Cluster {
     Cluster::new(vec![Node {
         id: "n0".into(),
         gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+        ..Default::default()
     }])
 }
 

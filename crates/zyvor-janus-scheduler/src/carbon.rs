@@ -42,11 +42,19 @@ fn avg_carbon_for_job(cluster: &Cluster, job: &zyvor_janus_model::models::Job) -
     let mut sum = 0.0;
     let mut n = 0.0;
     for node in &cluster.nodes {
-        let free = node.gpus.iter().filter(|g| g.running_job_id.is_none()).count();
+        let free = node
+            .gpus
+            .iter()
+            .filter(|g| g.running_job_id.is_none())
+            .count();
         if free >= job.gpu_count as usize {
             sum += node.carbon_intensity;
             n += 1.0;
         }
     }
-    if n == 0.0 { 0.0 } else { sum / n }
+    if n == 0.0 {
+        0.0
+    } else {
+        sum / n
+    }
 }

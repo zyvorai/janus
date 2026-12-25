@@ -366,6 +366,7 @@ fn integration_gang_timeout_rearms_after_preemption() {
     let cluster = Cluster::new(vec![Node {
         id: "n0".into(),
         gpus: vec![Gpu::new("g0", "n0", "H100_80GB", 80.0)],
+        ..Default::default()
     }]);
     let mut engine = SimulationEngine::new(cluster, ZyneraScheduler::default());
     let mut gang = Job::new("gang", "gang", 0.0, 100.0, 1);
@@ -493,10 +494,12 @@ fn integration_gpu_type_blocks_mismatched_hardware() {
         Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("a100", "n0", "A100_80GB", 80.0)],
+            ..Default::default()
         },
         Node {
             id: "n1".into(),
             gpus: vec![Gpu::new("h100", "n1", "H100_80GB", 80.0)],
+            ..Default::default()
         },
     ]);
     let rm = ResourceManager::new();

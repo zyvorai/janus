@@ -268,6 +268,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         let mut job = Job::new("j1", "a", 0.0, 10.0, 1);
         job.state = JobState::Finished;
@@ -287,6 +288,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         let mut job = Job::new("j1", "a", 0.0, 100.0, 1);
         job.gpu_seconds_consumed = 100.0;
@@ -305,6 +307,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         cluster.queue_max_length = 3;
         cluster.enqueue_job(Job::new("blocked", "blocked", 0.0, 10.0, 2));
@@ -319,6 +322,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         let mut job = Job::new("j1", "a", 0.0, 100.0, 1);
         job.state = JobState::Finished;
@@ -338,6 +342,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         let mut ok = Job::new("ok", "ok", 0.0, 10.0, 1);
         ok.state = JobState::Finished;

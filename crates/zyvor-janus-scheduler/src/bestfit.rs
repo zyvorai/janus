@@ -50,6 +50,7 @@ mod tests {
                     Gpu::new("w2", "wide", "H100", 80.0),
                     Gpu::new("w3", "wide", "H100", 80.0),
                 ],
+                ..Default::default()
             },
             Node {
                 id: "tight".into(),
@@ -57,6 +58,7 @@ mod tests {
                     Gpu::new("t0", "tight", "H100", 80.0),
                     Gpu::new("t1", "tight", "H100", 80.0),
                 ],
+                ..Default::default()
             },
         ]);
         cluster.clock = 0.0;

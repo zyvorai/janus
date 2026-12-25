@@ -421,6 +421,7 @@ mod tests {
                     Gpu::new("g0", "n0", "H100", 80.0),
                     Gpu::new("g1", "n0", "H100", 80.0),
                 ],
+                ..Default::default()
             },
             Node {
                 id: "n1".into(),
@@ -428,6 +429,7 @@ mod tests {
                     Gpu::new("g2", "n1", "H100", 80.0),
                     Gpu::new("g3", "n1", "H100", 80.0),
                 ],
+                ..Default::default()
             },
         ])
     }

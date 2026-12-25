@@ -141,6 +141,7 @@ mod tests {
         let mut c = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         let mut a = Job::new("a", "a", 0.0, 10.0, 1);
         a.tenant = Some("t1".into());

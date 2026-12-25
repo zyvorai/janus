@@ -34,6 +34,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         cluster.clock = 0.0;
         let mut low = Job::new("j1", "low-priority-early", 0.0, 10.0, 1);
@@ -56,6 +57,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         cluster.clock = 0.0;
         let mut later = Job::new("j1", "later", 5.0, 10.0, 1);

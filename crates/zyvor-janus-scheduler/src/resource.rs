@@ -540,6 +540,7 @@ mod tests {
                 active_mig_profile: None,
                 slices: Vec::new(),
             }],
+            ..Default::default()
         }])
     }
 
@@ -556,6 +557,7 @@ mod tests {
                             gpu
                         })
                         .collect(),
+                    ..Default::default()
                 })
                 .collect(),
         )
@@ -677,6 +679,7 @@ mod tests {
                     slices: Vec::new(),
                 },
             ],
+            ..Default::default()
         }]);
         let rm = ResourceManager::new();
         let job = Job::new("j1", "big", 0.0, 10.0, 2);
@@ -692,6 +695,7 @@ mod tests {
                 Gpu::new("g0", "n0", "H100", 80.0),
                 Gpu::new("g1", "n0", "H100", 80.0),
             ],
+            ..Default::default()
         }])
     }
 
@@ -747,10 +751,12 @@ mod tests {
             Node {
                 id: "n-site-a".into(),
                 gpus: vec![Gpu::new("g-a", "n-site-a", "H100", 80.0)],
+                ..Default::default()
             },
             Node {
                 id: "n-site-b".into(),
                 gpus: vec![Gpu::new("g-b", "n-site-b", "H100", 80.0)],
+                ..Default::default()
             },
         ]);
         cluster
@@ -813,6 +819,7 @@ mod tests {
                 active_mig_profile: None,
                 slices: Vec::new(),
             }],
+            ..Default::default()
         }]);
         let rm = ResourceManager::new();
         let job = Job::new("j1", "big", 0.0, 10.0, 3);
@@ -873,6 +880,7 @@ mod tests {
                         slices: Vec::new(),
                     })
                     .collect(),
+                ..Default::default()
             },
             Node {
                 id: "node-b".into(),
@@ -889,6 +897,7 @@ mod tests {
                         slices: Vec::new(),
                     })
                     .collect(),
+                ..Default::default()
             },
         ])
     }
@@ -966,6 +975,7 @@ mod tests {
                     slices: Vec::new(),
                 },
             ],
+            ..Default::default()
         }]);
         let rm = ResourceManager::new();
         let mut job = Job::new("j1", "net", 0.0, 10.0, 2);
@@ -980,6 +990,7 @@ mod tests {
         let cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "A100_80GB", 80.0)],
+            ..Default::default()
         }]);
         let rm = ResourceManager::new();
         let mut job = Job::new("j1", "train", 0.0, 10.0, 1);
@@ -992,6 +1003,7 @@ mod tests {
         let cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100_80GB", 80.0)],
+            ..Default::default()
         }]);
         let rm = ResourceManager::new();
         let mut job = Job::new("j1", "train", 0.0, 10.0, 1);
@@ -1022,6 +1034,7 @@ mod tests {
                     Gpu::new("w2", "wide", "H100", 80.0),
                     Gpu::new("w3", "wide", "H100", 80.0),
                 ],
+                ..Default::default()
             },
             Node {
                 id: "tight".into(),
@@ -1029,6 +1042,7 @@ mod tests {
                     Gpu::new("t0", "tight", "H100", 80.0),
                     Gpu::new("t1", "tight", "H100", 80.0),
                 ],
+                ..Default::default()
             },
         ]);
         cluster.start_job(Job::new("block", "b", 0.0, 100.0, 1), &["w0".into()], 0.0);

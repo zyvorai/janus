@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- `run`, `compare` and `replay` no longer list `carbon` or `confidential` as `--scheduler`/`--baseline`/`--candidate` values: they were accepted and then failed with "unsupported scheduler type". Neither policy is usable yet (configs cannot set a node's carbon intensity or confidential flag, and the confidential policy places jobs like FIFO).
+
 ## [0.2.0] — 2026-12-07
 
 ### CLI and API fixes

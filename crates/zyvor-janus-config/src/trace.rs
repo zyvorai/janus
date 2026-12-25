@@ -462,6 +462,7 @@ mod tests {
         Cluster::new(vec![Node {
             id: "node-0".into(),
             gpus: vec![Gpu::new("gpu-0", "node-0", "H100_80GB", 80.0)],
+            ..Default::default()
         }])
     }
 
@@ -472,6 +473,7 @@ mod tests {
                 Gpu::new("gpu-0", "node-0", "H100_80GB", 80.0),
                 Gpu::new("gpu-1", "node-0", "H100_80GB", 80.0),
             ],
+            ..Default::default()
         }])
     }
 
@@ -497,6 +499,7 @@ mod tests {
             gpus: (0..4)
                 .map(|i| Gpu::new(format!("node-4-gpu-{i}"), "node-4", "H100_80GB", 80.0))
                 .collect(),
+            ..Default::default()
         }]);
         let events = vec![TraceEvent::JobScheduled {
             timestamp: 18.0,
@@ -596,6 +599,7 @@ mod tests {
                     Gpu::new("w2", "wide", "H100_80GB", 80.0),
                     Gpu::new("w3", "wide", "H100_80GB", 80.0),
                 ],
+                ..Default::default()
             },
             Node {
                 id: "tight".into(),
@@ -603,6 +607,7 @@ mod tests {
                     Gpu::new("t0", "tight", "H100_80GB", 80.0),
                     Gpu::new("t1", "tight", "H100_80GB", 80.0),
                 ],
+                ..Default::default()
             },
         ]);
         cluster.start_job(

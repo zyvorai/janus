@@ -249,6 +249,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "n0".into(),
             gpus: vec![Gpu::new("g0", "n0", "H100", 80.0)],
+            ..Default::default()
         }]);
         cluster.clock = 10.0;
         let mut job = Job::new("g1", "gang", 0.0, 100.0, 1);
