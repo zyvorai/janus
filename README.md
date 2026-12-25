@@ -10,6 +10,8 @@
 
 </div>
 
+**Test a GPU scheduler on your laptop before it ever meets a GPU.**
+
 <a id="architecture"></a>
 
 ![How Janus fits together: inputs feed a Rust engine, used from the CLI, Python, and an API with a web UI](docs/ux/readme-how-it-works.jpg)
@@ -36,15 +38,63 @@ More runs (Zynera export bundles, other schedulers, trace replay, MIG, preemptio
 
 ## What you get
 
-| Feature | What it does |
-|---|---|
-| **Cluster model** | Discrete-event simulation of placement, MIG slicing, NVLink/PCIe topology penalties, tenant quotas and gang scheduling. |
-| **Schedulers** | `fifo`, `priority`, `preemptive` (`zynera` is an alias), `bestfit`, `easy`, `sjf` and `fairshare`, swappable with `--scheduler`. [Doc](docs/workload_and_load.md) |
-| **Comparisons** | `leaderboard`, `compare` with confidence intervals, `load-sweep` and `generate-workload`. [Doc](docs/scheduler_quality.md) |
-| **Real inputs** | Zynera CRD export bundles, scheduler trace replay and a Helios trace importer. [Doc](docs/trace_import.md) |
-| **RL** | A Gymnasium environment and a PPO baseline. |
-| **Dashboards** | A terminal dashboard, a Next.js web UI and an OpenAI-compatible inference shim. [Doc](docs/ui_dashboard.md) |
-| **Hardware profiles** | NVIDIA, AMD, Intel Gaudi and Apple M-series, in `configs/hardware/`. |
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Cluster model**
+
+Discrete-event simulation of placement, MIG slicing, NVLink/PCIe topology penalties, tenant quotas and gang scheduling.
+
+</td>
+<td width="33%" valign="top">
+
+**Schedulers**
+
+`fifo`, `priority`, `preemptive` (`zynera` is an alias), `bestfit`, `easy`, `sjf` and `fairshare`, swappable with `--scheduler`. [Doc](docs/workload_and_load.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Comparisons**
+
+`leaderboard`, `compare` with confidence intervals, `load-sweep` and `generate-workload`. [Doc](docs/scheduler_quality.md)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Real inputs**
+
+Zynera CRD export bundles, scheduler trace replay and a Helios trace importer. [Doc](docs/trace_import.md)
+
+</td>
+<td width="33%" valign="top">
+
+**RL**
+
+A Gymnasium environment and a PPO baseline.
+
+</td>
+<td width="33%" valign="top">
+
+**Dashboards**
+
+A terminal dashboard, a Next.js web UI and an OpenAI-compatible inference shim. [Doc](docs/ui_dashboard.md)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Hardware profiles**
+
+NVIDIA, AMD, Intel Gaudi and Apple M-series, in `configs/hardware/`.
+
+</td>
+</tr>
+</table>
 
 ## Documentation
 
