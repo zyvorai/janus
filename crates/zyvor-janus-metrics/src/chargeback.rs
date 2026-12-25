@@ -126,6 +126,7 @@ mod tests {
                 Gpu::new("g0", "n", "H100", 80.0),
                 Gpu::new("g1", "n", "H100", 80.0),
             ],
+            ..Default::default()
         }])
     }
 

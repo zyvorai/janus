@@ -129,6 +129,7 @@ mod tests {
             gpus: (0..4)
                 .map(|i| Gpu::new(format!("g{i}"), "n0", "H100", 80.0))
                 .collect(),
+            ..Default::default()
         }])
     }
 

@@ -336,6 +336,7 @@ mod tests {
                     slices: Vec::new(),
                 },
             ],
+            ..Default::default()
         }
     }
 
@@ -440,6 +441,7 @@ mod tests {
         let mut cluster = Cluster::new(vec![Node {
             id: "node-0".into(),
             gpus: vec![gpu],
+            ..Default::default()
         }]);
         let job = Job::new("j1", "job-1", 0.0, 10.0, 1);
         cluster.start_job(job, &["gpu-0-mig-0".into()], 0.0);

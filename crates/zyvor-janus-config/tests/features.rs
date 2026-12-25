@@ -239,6 +239,8 @@ fn many_jobs_complete_in_reasonable_time() {
     let cluster = Cluster::new(vec![Node {
         id: "n0".into(),
         gpus,
+        carbon_intensity: 0.0,
+        confidential: false,
     }]);
     let mut engine = SimulationEngine::new(cluster, FifoScheduler);
     let jobs: Vec<Job> = (0..20_000)

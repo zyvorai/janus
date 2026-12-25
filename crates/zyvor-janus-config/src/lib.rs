@@ -59,8 +59,8 @@ use zyvor_janus_model::models::{Gpu, Job, Node};
 use zyvor_janus_scheduler::resource::{GpuSelectionPolicy, ResourceManager};
 use zyvor_janus_scheduler::Scheduler;
 use zyvor_janus_scheduler::{
-    BestFitScheduler, CarbonAwareScheduler, ConfidentialScheduler, EasyBackfillScheduler, FairShareScheduler, FifoScheduler, PriorityScheduler,
-    SjfScheduler, ZyneraScheduler,
+    BestFitScheduler, CarbonAwareScheduler, ConfidentialScheduler, EasyBackfillScheduler,
+    FairShareScheduler, FifoScheduler, PriorityScheduler, SjfScheduler, ZyneraScheduler,
 };
 use zyvor_janus_simulator::inference::{estimate_inference, InferenceProfile, InferenceRequest};
 use zyvor_janus_simulator::rl::RlSession;

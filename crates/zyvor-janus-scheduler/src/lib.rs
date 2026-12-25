@@ -3,8 +3,8 @@
 
 mod bestfit;
 mod carbon;
-mod confidential;
 mod common;
+mod confidential;
 mod easy;
 mod fairshare;
 mod fifo;

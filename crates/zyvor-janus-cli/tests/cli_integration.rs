@@ -504,3 +504,16 @@ fn cli_reports_its_version_and_unschedulable_jobs() {
     assert!(String::from_utf8_lossy(&output.stdout).contains("jobs unschedulable: 4"));
     let _ = std::fs::remove_file(metrics);
 }
+
+#[test]
+fn cli_rejects_schedulers_that_are_not_wired_up() {
+    for name in ["carbon", "confidential"] {
+        let output = zyvor_janus()
+            .args(["run", "--config", "unused.yaml", "--scheduler", name])
+            .output()
+            .expect("run zyvor-janus");
+        assert!(!output.status.success());
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains("invalid value"), "{stderr}");
+    }
+}
