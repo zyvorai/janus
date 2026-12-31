@@ -26,7 +26,8 @@ from zyvor_janus.adapters.profiles import ProfileRegistry
 
 router = APIRouter(prefix="/v1", tags=["openai-shim"])
 
-DEFAULT_API_KEY = os.environ.get("ZYVOR_JANUS_API_KEY", "dev-zyvor-janus-key")
+# No built-in key: the shim refuses every request until one is configured.
+API_KEY = os.environ.get("ZYVOR_JANUS_API_KEY", "").strip()
 RATE_LIMIT_PER_MIN = int(os.environ.get("ZYVOR_JANUS_SHIM_RATE_LIMIT", "120"))
 PROFILES_DIR = os.environ.get("ZYVOR_JANUS_PROFILES_DIR", "configs/profiles")
 
@@ -56,7 +57,7 @@ def _require_api_key(authorization: str | None = Header(default=None)) -> str:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="missing bearer token")
     token = authorization.removeprefix("Bearer ").strip()
-    if not hmac.compare_digest(token.encode(), DEFAULT_API_KEY.encode()):
+    if not API_KEY or not hmac.compare_digest(token.encode(), API_KEY.encode()):
         raise HTTPException(status_code=401, detail="invalid api key")
     return token
 

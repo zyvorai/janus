@@ -20,8 +20,10 @@ function isBackendPath(pathname: string): boolean {
  * so the browser never sees it -- it only ever holds the session cookie.
  */
 function withBackendAuth(request: NextRequest): NextResponse {
+  const key = process.env.ZYVOR_JANUS_API_KEY?.trim();
+  if (!key) return NextResponse.next();
   const headers = new Headers(request.headers);
-  headers.set("Authorization", `Bearer ${process.env.ZYVOR_JANUS_API_KEY ?? "dev-zyvor-janus-key"}`);
+  headers.set("Authorization", `Bearer ${key}`);
   return NextResponse.next({ request: { headers } });
 }
 

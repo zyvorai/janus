@@ -27,14 +27,8 @@ ensure_web_deps "$ROOT/web"
 
 export PYTHONPATH="$ROOT/python${PYTHONPATH:+:$PYTHONPATH}"
 
-# Dashboard login — force local defaults unless ZYVOR_JANUS_AUTH_CUSTOM=1 is set.
-if [[ -z "${ZYVOR_JANUS_AUTH_CUSTOM:-}" ]]; then
-  export ZYVOR_JANUS_DASHBOARD_USER="Admin"
-  export ZYVOR_JANUS_DASHBOARD_PASSWORD="Admin@321"
-else
-  export ZYVOR_JANUS_DASHBOARD_USER="${ZYVOR_JANUS_DASHBOARD_USER:-Admin}"
-  export ZYVOR_JANUS_DASHBOARD_PASSWORD="${ZYVOR_JANUS_DASHBOARD_PASSWORD:-Admin@321}"
-fi
+# Dashboard login: ZYVOR_JANUS_DASHBOARD_PASSWORD if set, otherwise web/launch.js
+# generates one, prints it on first use and keeps it in web/.data.
 
 cleanup() {
   if [[ -n "${API_PID:-}" ]] && kill -0 "$API_PID" 2>/dev/null; then
@@ -47,7 +41,7 @@ trap cleanup EXIT INT TERM
 echo "Starting Zyvor Janus web dashboard..."
 echo "  API: http://127.0.0.1:${API_PORT}"
 echo "  UI:  http://127.0.0.1:${UI_PORT}"
-echo "  Login: ${ZYVOR_JANUS_DASHBOARD_USER} / ${ZYVOR_JANUS_DASHBOARD_PASSWORD}"
+echo "  Login: ${ZYVOR_JANUS_DASHBOARD_USER:-Admin} (password: ZYVOR_JANUS_DASHBOARD_PASSWORD, else web/.data/dashboard-password)"
 echo
 echo "Press Ctrl+C to stop both servers."
 echo
@@ -59,4 +53,4 @@ API_PID=$!
 sleep 1
 
 cd "$ROOT/web"
-exec npm run dev -- -p "$UI_PORT"
+exec node launch.js npm run dev -- -p "$UI_PORT"

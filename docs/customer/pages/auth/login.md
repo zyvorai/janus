@@ -18,7 +18,7 @@ Sign in to the Zyvor Janus web console (session cookie).
 ## Operate from the console (UX)
 
 1. Open `http://<host>:3000/login` (or you are redirected here).
-2. Enter dashboard credentials (default **Admin** / **Admin@321** unless `ZYVOR_JANUS_DASHBOARD_USER` / `PASSWORD` override).
+2. Enter dashboard credentials (**Admin** and your `ZYVOR_JANUS_DASHBOARD_PASSWORD`, or the generated password (printed on first start and kept in `web/.data/dashboard-password`)).
 3. Submit — session is an httpOnly cookie (≈7 days).
 4. **Empty / fail:** Login failed → check API on `:8080` and env credentials; middleware blocks `/api` without auth.
 5. **Success:** Land on Dashboard; sidebar shows Dashboard · Runs · Benchmark · What-if · Twins.

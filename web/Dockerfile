@@ -6,7 +6,10 @@
 #     -t zyvor-janus-web:0.1.0 web
 #
 # Run:
-#   docker run --rm -p 3000:3000 zyvor-janus-web:0.1.0
+#   docker run -p 3000:3000 zyvor-janus-web:0.1.0
+#
+# Without ZYVOR_JANUS_DASHBOARD_PASSWORD a password is generated and printed in
+# the container log; mount /app/.data to keep it across new containers.
 
 FROM node:24-bookworm-slim AS deps
 WORKDIR /app
@@ -39,8 +42,9 @@ RUN useradd --create-home --shell /usr/sbin/nologin zyvor-janus
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/launch.js ./launch.js
 
-RUN chown -R zyvor-janus:zyvor-janus /app
+RUN mkdir -p /app/.data && chown -R zyvor-janus:zyvor-janus /app && chmod 700 /app/.data
 USER zyvor-janus
 
 EXPOSE 3000
@@ -48,4 +52,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["node", "server.js"]
+CMD ["node", "launch.js"]

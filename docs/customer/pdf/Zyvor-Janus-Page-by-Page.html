@@ -95,7 +95,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <h3>Operate from the console (UX)</h3>
 <ol>
 <li>Open <code>http://&lt;host&gt;:3000/login</code> (or you are redirected here).</li>
-<li>Enter dashboard credentials (default <strong>Admin</strong> / <strong>Admin@321</strong> unless <code>ZYVOR_JANUS_DASHBOARD_USER</code> / <code>PASSWORD</code> override).</li>
+<li>Enter dashboard credentials (<strong>Admin</strong> and your <code>ZYVOR_JANUS_DASHBOARD_PASSWORD</code>, or the generated password kept in <code>web/.data/dashboard-password</code>).</li>
 <li>Submit — session is an httpOnly cookie (≈7 days).</li>
 <li><strong>Empty / fail:</strong> Login failed → check API on <code>:8080</code> and env credentials; middleware blocks <code>/api</code> without auth.</li>
 <li><strong>Success:</strong> Land on Dashboard; sidebar shows Dashboard · Runs · Benchmark · What-if · Twins.</li>

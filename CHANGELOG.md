@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- The web dashboard and its image no longer have a built-in password. Without `ZYVOR_JANUS_DASHBOARD_PASSWORD` the image and the run scripts generate one, print it once and keep it in `.data`; a dashboard started another way refuses sign-in. The sample placeholders from `secret.example.yaml` and the old fixed signing secret are not accepted. Set values are used unchanged.
+- The API server no longer falls back to a built-in bearer key: it will not start without `ZYVOR_JANUS_API_KEY`. An unset WebSocket ticket secret is now random. The Python OpenAI shim refuses requests until a key is set.
+- `ZYVOR_JANUS_AUTH_CUSTOM` is no longer used; the run scripts always honour the values you set.
+
 - `run`, `compare` and `replay` no longer list `carbon` or `confidential` as `--scheduler`/`--baseline`/`--candidate` values: they were accepted and then failed with "unsupported scheduler type". Neither policy is usable yet (configs cannot set a node's carbon intensity or confidential flag, and the confidential policy places jobs like FIFO).
 
 ## [0.2.0] — 2026-12-07

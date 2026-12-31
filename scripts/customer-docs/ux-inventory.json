@@ -9,7 +9,7 @@
       "purpose": "Sign in to the Zyvor Janus web console (session cookie).",
       "operate": [
         "Open `http://<host>:3000/login` (or you are redirected here).",
-        "Enter dashboard credentials (default **Admin** / **Admin@321** unless `ZYVOR_JANUS_DASHBOARD_USER` / `PASSWORD` override).",
+        "Enter dashboard credentials (**Admin** and your `ZYVOR_JANUS_DASHBOARD_PASSWORD`, or the generated password (printed on first start and kept in `web/.data/dashboard-password`)).",
         "Submit \u2014 session is an httpOnly cookie (\u22487 days).",
         "**Empty / fail:** Login failed \u2192 check API on `:8080` and env credentials; middleware blocks `/api` without auth.",
         "**Success:** Land on Dashboard; sidebar shows Dashboard \u00b7 Runs \u00b7 Benchmark \u00b7 What-if \u00b7 Twins."

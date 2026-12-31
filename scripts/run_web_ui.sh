@@ -17,13 +17,8 @@ export ZYVOR_JANUS_API_URL="${ZYVOR_JANUS_API_URL:-http://127.0.0.1:8080}"
 # API directly for the live run view.
 export NEXT_PUBLIC_ZYVOR_JANUS_WS_URL="${NEXT_PUBLIC_ZYVOR_JANUS_WS_URL:-ws://127.0.0.1:8080}"
 
-if [[ -z "${ZYVOR_JANUS_AUTH_CUSTOM:-}" ]]; then
-  export ZYVOR_JANUS_DASHBOARD_USER="Admin"
-  export ZYVOR_JANUS_DASHBOARD_PASSWORD="Admin@321"
-else
-  export ZYVOR_JANUS_DASHBOARD_USER="${ZYVOR_JANUS_DASHBOARD_USER:-Admin}"
-  export ZYVOR_JANUS_DASHBOARD_PASSWORD="${ZYVOR_JANUS_DASHBOARD_PASSWORD:-Admin@321}"
-fi
+# Dashboard login: ZYVOR_JANUS_DASHBOARD_PASSWORD if set, otherwise web/launch.js
+# generates one, prints it on first use and keeps it in web/.data.
 
 ensure_web_deps "$WEB"
 
@@ -32,4 +27,4 @@ echo "(proxies /api and /ws to http://127.0.0.1:8080 — start ./scripts/run_web
 echo
 
 cd "$WEB"
-exec npm run dev -- -p "$PORT"
+exec node launch.js npm run dev -- -p "$PORT"

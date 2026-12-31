@@ -34,9 +34,9 @@ cargo build -p zyvor-janus-cli
 # API: http://localhost:8080/api/health
 ```
 
-**Login (web):** `Admin` / `Admin@321` (override via `ZYVOR_JANUS_DASHBOARD_USER` / `ZYVOR_JANUS_DASHBOARD_PASSWORD`).
+**Login (web):** `Admin` with `ZYVOR_JANUS_DASHBOARD_PASSWORD`, or the generated password (printed on first start and kept in `web/.data/dashboard-password`).
 
-**OpenAI shim API key:** `dev-zyvor-janus-key` (override via `ZYVOR_JANUS_API_KEY`).
+**OpenAI shim API key:** export `ZYVOR_JANUS_API_KEY` before starting the API; there is no default.
 
 ---
 
@@ -409,7 +409,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 
 # Should 200
 curl -s -X POST http://localhost:8080/v1/chat/completions \
-  -H "Authorization: Bearer dev-zyvor-janus-key" \
+  -H "Authorization: Bearer $ZYVOR_JANUS_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model":"llama-70b","messages":[{"role":"user","content":"hello world"}]}' | jq '.choices[0].message.content'
 ```
@@ -420,7 +420,7 @@ curl -s -X POST http://localhost:8080/v1/chat/completions \
 
 ```bash
 curl -N -X POST http://localhost:8080/v1/chat/completions \
-  -H "Authorization: Bearer dev-zyvor-janus-key" \
+  -H "Authorization: Bearer $ZYVOR_JANUS_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model":"llama-70b","stream":true,"messages":[{"role":"user","content":"one two three"}]}'
 ```

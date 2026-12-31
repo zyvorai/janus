@@ -6,26 +6,31 @@
 export const COOKIE_NAME = "zyvor_janus_session";
 export const SESSION_MAX_AGE = 7 * 24 * 60 * 60; // seconds
 export const DEFAULT_USERNAME = "Admin";
-export const DEFAULT_PASSWORD = "Admin@321";
+
+// Values published in this repository. They are never accepted as session
+// signing keys, and the two sample placeholders are not accepted as passwords.
+const PLACEHOLDERS = ["change-me-before-deploy", "replace-with-long-random-string"];
+const PUBLISHED_AUTH_SECRETS = [...PLACEHOLDERS, "zyvor-janus-dev-secret"];
 
 export function getDashboardUsername(): string {
   return process.env.ZYVOR_JANUS_DASHBOARD_USER?.trim() || DEFAULT_USERNAME;
 }
 
+/** The configured password, or "" when sign-in has to stay closed. */
 export function getDashboardPassword(): string {
-  return process.env.ZYVOR_JANUS_DASHBOARD_PASSWORD?.trim() || DEFAULT_PASSWORD;
+  const value = process.env.ZYVOR_JANUS_DASHBOARD_PASSWORD?.trim() || "";
+  return PLACEHOLDERS.includes(value) ? "" : value;
 }
 
 export function isAuthEnabled(): boolean {
   return true;
 }
 
+/** The session signing key, or "" when no session can be issued or accepted. */
 export function getAuthSecret(): string {
-  return (
-    process.env.ZYVOR_JANUS_AUTH_SECRET?.trim() ||
-    getDashboardPassword() ||
-    DEFAULT_PASSWORD
-  );
+  const value = process.env.ZYVOR_JANUS_AUTH_SECRET?.trim() || "";
+  if (value && !PUBLISHED_AUTH_SECRETS.includes(value)) return value;
+  return getDashboardPassword();
 }
 
 function bufferToHex(buffer: ArrayBuffer): string {
@@ -67,6 +72,7 @@ function matchesPassword(input: string, expected: string): boolean {
 }
 
 export async function createSessionToken(): Promise<string> {
+  if (!getAuthSecret()) throw new Error("no dashboard password is configured");
   const exp = Date.now() + SESSION_MAX_AGE * 1000;
   const payload = `zyvor-janus:${exp}`;
   const sig = await hmacSign(payload, getAuthSecret());
@@ -86,21 +92,10 @@ export async function verifySessionToken(token: string | undefined | null): Prom
 }
 
 export function verifyCredentials(username: string, password: string): boolean {
-  const envUser = getDashboardUsername();
-  const envPass = getDashboardPassword();
-
-  if (matchesUsername(username, envUser) && matchesPassword(password, envPass)) {
-    return true;
-  }
-
-  // Dev fallback: documented defaults still work if a stale shell env var is set.
-  if (process.env.NODE_ENV !== "production") {
-    return (
-      matchesUsername(username, DEFAULT_USERNAME) && matchesPassword(password, DEFAULT_PASSWORD)
-    );
-  }
-
-  return false;
+  const expected = getDashboardPassword();
+  if (!expected) return false;
+  const userOk = matchesUsername(username, getDashboardUsername());
+  return matchesPassword(password, expected) && userOk;
 }
 
 export const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/auth/logout", "/api/auth/me"];
