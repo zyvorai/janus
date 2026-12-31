@@ -37,7 +37,7 @@ Scheduler choice (FIFO, priority, preemptive, best-fit) comes from the config. L
 | `http://<host>:3000` | Next.js UI |
 | `http://<host>:8080/api/health` | FastAPI backend |
 
-Sign in (**Admin** / **Admin@321** by default) → [Dashboard](pages/console/home.md) → **Run**.
+Sign in (**Admin** and your `ZYVOR_JANUS_DASHBOARD_PASSWORD`, or the generated password (printed on first start and kept in `web/.data/dashboard-password`)) → [Dashboard](pages/console/home.md) → **Run**.
 
 Override ports: `API_PORT=9000 UI_PORT=3001 ./scripts/run_web_dashboard.sh`.
 

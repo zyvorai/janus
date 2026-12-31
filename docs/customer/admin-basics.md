@@ -15,8 +15,8 @@ Start together: `./scripts/run_web_dashboard.sh` (API binds `0.0.0.0` by default
 | Env | Default | Purpose |
 |-----|---------|---------|
 | `ZYVOR_JANUS_DASHBOARD_USER` | `Admin` | Login username |
-| `ZYVOR_JANUS_DASHBOARD_PASSWORD` | `Admin@321` | Login password |
-| `ZYVOR_JANUS_AUTH_SECRET` | (password) | HMAC for session cookies |
+| `ZYVOR_JANUS_DASHBOARD_PASSWORD` | generated | Login password |
+| `ZYVOR_JANUS_AUTH_SECRET` | generated | HMAC for session cookies |
 
 Sessions are httpOnly cookies (≈7-day expiry). Change defaults before any shared host.
 

@@ -27,6 +27,12 @@ pub type ShadowStreams = Arc<RwLock<HashMap<Uuid, broadcast::Sender<String>>>>;
 
 /// Shared application state, mirroring the env-driven paths the Python
 /// server resolves today (`ZYVOR_JANUS_ROOT`/`CONFIG_DIR`/`RUNS_DIR`/`PROFILES_DIR`).
+/// A secret from the environment, unless it is missing, blank or the
+/// placeholder shipped in `secret.example.yaml`.
+fn configured(value: Option<String>) -> Option<String> {
+    value.filter(|v| !matches!(v.trim(), "" | "replace-with-long-random-string"))
+}
+
 #[derive(Clone)]
 pub struct AppState {
     pub inner: Arc<AppStateInner>,
@@ -58,10 +64,20 @@ impl AppState {
         let profiles_dir = std::env::var("ZYVOR_JANUS_PROFILES_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|_| repo_root.join("configs").join("profiles"));
-        let api_key = std::env::var("ZYVOR_JANUS_API_KEY")
-            .unwrap_or_else(|_| "dev-zyvor-janus-key".to_string());
-        let ws_ticket_secret = std::env::var("ZYVOR_JANUS_WS_TICKET_SECRET")
-            .unwrap_or_else(|_| "dev-zyvor-janus-ws-ticket-secret".to_string());
+        let api_key = configured(std::env::var("ZYVOR_JANUS_API_KEY").ok()).expect(
+            "ZYVOR_JANUS_API_KEY must be set to a secret value (for example `openssl rand -hex 32`); \
+             give the web dashboard the same value",
+        );
+        // Tickets are minted and checked by this process only, so a random key
+        // is enough when none is configured.
+        let ws_ticket_secret = configured(std::env::var("ZYVOR_JANUS_WS_TICKET_SECRET").ok())
+            .unwrap_or_else(|| {
+                format!(
+                    "{}{}",
+                    uuid::Uuid::new_v4().simple(),
+                    uuid::Uuid::new_v4().simple()
+                )
+            });
         let shim_rate_limit_per_min = std::env::var("ZYVOR_JANUS_SHIM_RATE_LIMIT")
             .ok()
             .and_then(|v| v.parse().ok())
@@ -115,5 +131,25 @@ impl AppState {
             )));
         }
         Ok(self.inner.config_dir.join(name))
+    }
+}
+
+#[cfg(test)]
+mod secret_tests {
+    use super::configured;
+
+    #[test]
+    fn missing_blank_and_placeholder_values_are_not_secrets() {
+        assert_eq!(configured(None), None);
+        assert_eq!(configured(Some("  ".into())), None);
+        assert_eq!(
+            configured(Some("replace-with-long-random-string".into())),
+            None
+        );
+    }
+
+    #[test]
+    fn configured_values_are_kept_unchanged() {
+        assert_eq!(configured(Some("abc".into())).as_deref(), Some("abc"));
     }
 }

@@ -27,7 +27,7 @@ Output lands in [`pdf/`](pdf/).
   CLI        →  cargo run -p zyvor-janus-cli -- run --config configs/clusters/….yaml
   Web UI     →  http://<host>:3000
   FastAPI    →  http://<host>:8080/api/health
-  Login      →  Admin / Admin@321  (override with ZYVOR_JANUS_DASHBOARD_*)
+  Login      →  Admin / (your ZYVOR_JANUS_DASHBOARD_PASSWORD, or the generated one in web/.data/dashboard-password)
 ```
 
 Never publish lab IPs — use `<host>`.

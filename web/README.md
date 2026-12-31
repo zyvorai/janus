@@ -69,12 +69,12 @@ Default credentials (override via env for production):
 | Field | Default |
 |-------|---------|
 | Username | `Admin` (`ZYVOR_JANUS_DASHBOARD_USER`) |
-| Password | `Admin@321` (`ZYVOR_JANUS_DASHBOARD_PASSWORD`) |
+| Password | `ZYVOR_JANUS_DASHBOARD_PASSWORD`, otherwise generated and kept in `web/.data/dashboard-password` |
 
 ```bash
 ./scripts/run_web_dashboard.sh
 # or override:
-ZYVOR_JANUS_AUTH_CUSTOM=1 ZYVOR_JANUS_DASHBOARD_USER=Admin ZYVOR_JANUS_DASHBOARD_PASSWORD='your-secret' ./scripts/run_web_dashboard.sh
+ZYVOR_JANUS_DASHBOARD_USER=Admin ZYVOR_JANUS_DASHBOARD_PASSWORD='your-secret' ./scripts/run_web_dashboard.sh
 ```
 
 Sessions use an httpOnly cookie (7-day expiry). Unauthenticated users are redirected to `/login`.

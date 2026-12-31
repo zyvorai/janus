@@ -15,20 +15,29 @@ docker pull ghcr.io/zyvorai/zyvor-janus-api:latest
 docker pull ghcr.io/zyvorai/zyvor-janus-web:latest
 
 docker network create zyvor-janus 2>/dev/null || true
+export ZYVOR_JANUS_API_KEY="$(openssl rand -hex 32)"   # shared by both containers
 docker run -d --name zyvor-janus-api --network zyvor-janus -p 8080:8080 \
+  -e ZYVOR_JANUS_API_KEY \
   ghcr.io/zyvorai/zyvor-janus-api:latest
 docker run -d --name zyvor-janus-web --network zyvor-janus -p 3000:3000 \
   -e ZYVOR_JANUS_API_URL=http://zyvor-janus-api:8080 \
+  -e ZYVOR_JANUS_API_KEY \
+  -v zyvor-janus-web-data:/app/.data \
   ghcr.io/zyvorai/zyvor-janus-web:latest
 ```
 
-Open http://localhost:3000 (default login `Admin` / `Admin@321` — override via `ZYVOR_JANUS_DASHBOARD_USER` / `ZYVOR_JANUS_DASHBOARD_PASSWORD`). Pin a version with its tag, for example `:0.2.0`.
+Open http://localhost:3000 and sign in as `Admin`. Set your own password with `-e ZYVOR_JANUS_DASHBOARD_PASSWORD=...`; without it one is generated and printed by `docker logs zyvor-janus-web`.
+
+The `0.2.0` images, and `latest` until a newer release is tagged, still have a built-in password: always set `ZYVOR_JANUS_DASHBOARD_PASSWORD`, `ZYVOR_JANUS_AUTH_SECRET` and `ZYVOR_JANUS_API_KEY` yourself with them.
+
+Pin a version with its tag, for example `:0.2.0`.
 
 Remove them with:
 
 ```bash
 docker rm -f zyvor-janus-web zyvor-janus-api
 docker network rm zyvor-janus
+docker volume rm zyvor-janus-web-data
 ```
 
 ### Kubernetes
@@ -68,7 +77,7 @@ pip install -e '.[server]'
 ./scripts/run_web_dashboard.sh   # installs web dependencies if needed; UI on :3000, API on :8080
 ```
 
-Sign in at http://localhost:3000 as `Admin` / `Admin@321`; see [docs/ui_dashboard.md](ui_dashboard.md) to change that. Press Ctrl+C to stop.
+Sign in at http://localhost:3000 as `Admin` with the generated password (printed on first start and kept in `web/.data/dashboard-password`); see [docs/ui_dashboard.md](ui_dashboard.md) to change that. Press Ctrl+C to stop.
 
 **Uninstall:** the build output, virtual environment, web dependencies and run results stay inside the clone, so deleting the directory removes them. The Rust toolchain and the usual cargo, npm and pip caches in your home directory remain.
 

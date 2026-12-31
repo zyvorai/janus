@@ -52,7 +52,7 @@ const BASE = (process.argv.find((a) => a.startsWith('http')) || process.env.ZYVO
   '',
 );
 const USER = process.env.ZYVOR_JANUS_USER || process.env.ZYVOR_JANUS_DASHBOARD_USER || 'Admin';
-const PASS = process.env.ZYVOR_JANUS_PASS || process.env.ZYVOR_JANUS_DASHBOARD_PASSWORD || 'Admin@321';
+const PASS = process.env.ZYVOR_JANUS_PASS || process.env.ZYVOR_JANUS_DASHBOARD_PASSWORD || '';
 const CONFIG = process.env.ZYVOR_JANUS_DEMO_CONFIG || 'dual_node_preempt.yaml';
 const DUAL_NODE = CONFIG.includes('dual_node');
 

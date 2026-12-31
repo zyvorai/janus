@@ -5,7 +5,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState, type CSSProperties } from "react";
-import { DEFAULT_PASSWORD, DEFAULT_USERNAME } from "@/lib/auth";
+import { DEFAULT_USERNAME } from "@/lib/auth";
 import { safeRelativePath } from "@/lib/navigation";
 
 function EyeIcon({ open }: { open: boolean }) {
@@ -38,7 +38,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const nextPath = safeRelativePath(searchParams.get("next"));
   const [username, setUsername] = useState(DEFAULT_USERNAME);
-  const [password, setPassword] = useState(DEFAULT_PASSWORD);
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
@@ -275,9 +275,6 @@ export function LoginForm() {
             </form>
           </div>
 
-          <p className="panel-hint login-fade-in d2">
-            Lab credentials: <code>{DEFAULT_USERNAME}</code> / <code>{DEFAULT_PASSWORD}</code>
-          </p>
         </div>
       </main>
     </div>

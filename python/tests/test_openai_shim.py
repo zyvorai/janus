@@ -23,9 +23,20 @@ class OpenAIShimTests(unittest.TestCase):
         res = self.client.post("/v1/chat/completions", json={"model": "llama-70b", "messages": [{"role": "user", "content": "hi"}]})
         self.assertEqual(res.status_code, 401)
 
+    @unittest.mock.patch("zyvor_janus.server.openai_shim.API_KEY", "")
+    def test_rejects_everything_without_a_configured_key(self) -> None:
+        for token in ("dev-zyvor-janus-key", "x", " "):
+            res = self.client.post(
+                "/v1/chat/completions",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"model": "llama-70b", "messages": [{"role": "user", "content": "hi"}]},
+            )
+            self.assertEqual(res.status_code, 401)
+
+    @unittest.mock.patch("zyvor_janus.server.openai_shim.API_KEY", "test-key")
     @unittest.mock.patch("zyvor_janus.server.openai_shim._check_rate_limit")
     def test_completes_with_auth(self, _rate) -> None:
-        headers = {"Authorization": "Bearer dev-zyvor-janus-key"}
+        headers = {"Authorization": "Bearer test-key"}
         res = self.client.post(
             "/v1/chat/completions",
             headers=headers,
