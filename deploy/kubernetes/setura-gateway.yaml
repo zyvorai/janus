@@ -1,6 +1,6 @@
 # Optional Setura Gateway API alternative to ingress.yaml. NOT part of the default deploy.
 # Install the controller once:
-#   setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.7.0 --namespace setura-system | kubectl apply -f -
+#   setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.10.0 --namespace setura-system | kubectl apply -f -
 # then apply this file INSTEAD of the Ingress (do not run both for the same host).
 # Mirrors ingress.yaml for zyvor-janus.example.com (replace the host). Gateway API picks the longest matching
 # prefix, so /api/auth goes to the web pod while the rest of /api and /ws go to the API.
