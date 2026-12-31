@@ -28,10 +28,13 @@
 #   ZYVOR_JANUS_UI_NODE_PORT      default: 30300
 #   ZYVOR_JANUS_API_NODE_PORT     default: 30818  (30808 is Zyvor Relay on lab)
 #   ZYVOR_JANUS_DASHBOARD_USER    default: Admin
-#   ZYVOR_JANUS_DASHBOARD_PASSWORD default: Admin@321
-#   ZYVOR_JANUS_AUTH_SECRET       default: zyvor-janus-dev-secret
-#   ZYVOR_JANUS_API_KEY           default: randomly generated each run
-#   ZYVOR_JANUS_WS_TICKET_SECRET  default: randomly generated each run
+#   ZYVOR_JANUS_DASHBOARD_PASSWORD
+#   ZYVOR_JANUS_AUTH_SECRET
+#   ZYVOR_JANUS_API_KEY
+#   ZYVOR_JANUS_WS_TICKET_SECRET
+#     The four values above are generated on the first deploy, stored in the
+#     zyvor-janus-auth Secret, and reused on every later deploy. Set a variable
+#     to replace the stored value.
 # ============================================================================
 
 set -euo pipefail
@@ -71,15 +74,6 @@ ZYVOR_JANUS_CHECKOUT="${ZYVOR_JANUS_CHECKOUT:-zyvor-janus}"
 ZYVOR_JANUS_IMAGE_TAG="${ZYVOR_JANUS_IMAGE_TAG:-0.1.0}"
 UI_NODE_PORT="${ZYVOR_JANUS_UI_NODE_PORT:-30300}"
 API_NODE_PORT="${ZYVOR_JANUS_API_NODE_PORT:-30818}"
-DASH_USER="${ZYVOR_JANUS_DASHBOARD_USER:-Admin}"
-DASH_PASS="${ZYVOR_JANUS_DASHBOARD_PASSWORD:-Admin@321}"
-AUTH_SECRET="${ZYVOR_JANUS_AUTH_SECRET:-zyvor-janus-dev-secret}"
-# No fixed dev fallback for these two -- unlike AUTH_SECRET, a well-known
-# default here is directly usable as a bearer token against the live API,
-# so each deploy gets a fresh random one unless the caller pins one.
-API_KEY="${ZYVOR_JANUS_API_KEY:-$(openssl rand -hex 32)}"
-WS_TICKET_SECRET="${ZYVOR_JANUS_WS_TICKET_SECRET:-$(openssl rand -hex 32)}"
-
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 [ -f "$REPO_DIR/deploy/docker/Dockerfile.api" ] || error "Not in zyvor-janus repo: $REPO_DIR"
 [ -f "$REPO_DIR/web/Dockerfile" ] || error "Missing web/Dockerfile in $REPO_DIR"
@@ -170,6 +164,33 @@ fi
 
 # ── Auth secret ──
 step 2 6 "Configure dashboard auth secret"
+# Precedence: environment, then the Secret already in the cluster, then a new
+# random value. A failed lookup aborts, so an unreachable cluster cannot cause
+# the stored credentials to be replaced.
+_stored() {
+  local b64
+  b64="$(_ssh "kubectl -n zyvor-janus get secret zyvor-janus-auth --ignore-not-found -o jsonpath='{.data.$1}'")" || return 1
+  printf '%s' "$b64" | tr -d '\r\n' | base64 -d
+}
+STORED_USER="$(_stored ZYVOR_JANUS_DASHBOARD_USER)"
+STORED_PASS="$(_stored ZYVOR_JANUS_DASHBOARD_PASSWORD)"
+STORED_AUTH="$(_stored ZYVOR_JANUS_AUTH_SECRET)"
+STORED_KEY="$(_stored ZYVOR_JANUS_API_KEY)"
+STORED_WS="$(_stored ZYVOR_JANUS_WS_TICKET_SECRET)"
+# The session-signing secret earlier versions of this script installed. Replacing
+# it only signs users out, so it is never carried forward.
+[ "$STORED_AUTH" = "zyvor-janus-dev-secret" ] && STORED_AUTH=""
+
+DASH_USER="${ZYVOR_JANUS_DASHBOARD_USER:-${STORED_USER:-Admin}}"
+DASH_PASS="${ZYVOR_JANUS_DASHBOARD_PASSWORD:-${STORED_PASS:-$(openssl rand -hex 16)}}"
+AUTH_SECRET="${ZYVOR_JANUS_AUTH_SECRET:-${STORED_AUTH:-$(openssl rand -hex 32)}}"
+API_KEY="${ZYVOR_JANUS_API_KEY:-${STORED_KEY:-$(openssl rand -hex 32)}}"
+WS_TICKET_SECRET="${ZYVOR_JANUS_WS_TICKET_SECRET:-${STORED_WS:-$(openssl rand -hex 32)}}"
+if [ "$DASH_PASS" = "Admin@321" ]; then
+  warn "The dashboard still uses the published default password. Redeploy with ZYVOR_JANUS_DASHBOARD_PASSWORD set to change it."
+fi
+_b64() { printf '%s' "$1" | base64 | tr -d '\n'; }
+
 _ssh "${REMOTE_SH_PREFIX}; cat > deploy/kubernetes/secret.yaml <<EOF
 apiVersion: v1
 kind: Secret
@@ -179,12 +200,12 @@ metadata:
   labels:
     app.kubernetes.io/name: zyvor-janus
 type: Opaque
-stringData:
-  ZYVOR_JANUS_DASHBOARD_USER: ${DASH_USER}
-  ZYVOR_JANUS_DASHBOARD_PASSWORD: ${DASH_PASS}
-  ZYVOR_JANUS_AUTH_SECRET: ${AUTH_SECRET}
-  ZYVOR_JANUS_API_KEY: ${API_KEY}
-  ZYVOR_JANUS_WS_TICKET_SECRET: ${WS_TICKET_SECRET}
+data:
+  ZYVOR_JANUS_DASHBOARD_USER: $(_b64 "$DASH_USER")
+  ZYVOR_JANUS_DASHBOARD_PASSWORD: $(_b64 "$DASH_PASS")
+  ZYVOR_JANUS_AUTH_SECRET: $(_b64 "$AUTH_SECRET")
+  ZYVOR_JANUS_API_KEY: $(_b64 "$API_KEY")
+  ZYVOR_JANUS_WS_TICKET_SECRET: $(_b64 "$WS_TICKET_SECRET")
 EOF
 kubectl apply -f deploy/kubernetes/namespace.yaml
 kubectl apply -f deploy/kubernetes/secret.yaml"
