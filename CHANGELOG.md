@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] — 2027-01-02
+
+**Upgrade:** there are no built-in passwords or API keys any more. Set `ZYVOR_JANUS_API_KEY` (the API server will not start without it); the dashboard generates a password if `ZYVOR_JANUS_DASHBOARD_PASSWORD` is unset.
+
 ### Security
 
 - The web dashboard and its image no longer have a built-in password. Without `ZYVOR_JANUS_DASHBOARD_PASSWORD` the image and the run scripts generate one, print it once and keep it in `.data`; a dashboard started another way refuses sign-in. The sample placeholders from `secret.example.yaml` and the old fixed signing secret are not accepted. Set values are used unchanged.
