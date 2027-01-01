@@ -30,7 +30,7 @@ Open http://localhost:3000 and sign in as `Admin`. Set your own password with `-
 
 The `0.2.0` images, and `latest` until a newer release is tagged, still have a built-in password: always set `ZYVOR_JANUS_DASHBOARD_PASSWORD`, `ZYVOR_JANUS_AUTH_SECRET` and `ZYVOR_JANUS_API_KEY` yourself with them.
 
-Pin a version with its tag, for example `:0.2.0`.
+Pin a version with its tag, for example `:0.3.0`.
 
 Remove them with:
 

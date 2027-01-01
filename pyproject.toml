@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "zyvor_janus"
-version = "0.2.0"
+version = "0.3.0"
 description = "Discrete-event GPU cluster scheduler simulator inspired by Zynera"
 readme = "README.md"
 license = { text = "LicenseRef-Zyvor-Production-2.0" }

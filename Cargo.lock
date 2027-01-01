@@ -1584,7 +1584,7 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zyvor-janus-api"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "async-stream",
  "axum",
@@ -1611,7 +1611,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "clap",
  "serde_json",
@@ -1621,7 +1621,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-config"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1637,7 +1637,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1646,7 +1646,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-cost"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_yaml",
@@ -1654,7 +1654,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-metrics"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1665,7 +1665,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-model"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "zyvor-janus-core",
@@ -1674,7 +1674,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-py"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "pyo3",
  "serde_json",
@@ -1686,7 +1686,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-scheduler"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "zyvor-janus-core",
  "zyvor-janus-model",
@@ -1695,7 +1695,7 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-simulator"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "zyvor-janus-core",
@@ -1706,4 +1706,4 @@ dependencies = [
 
 [[package]]
 name = "zyvor-janus-topology"
-version = "0.2.0"
+version = "0.3.0"
