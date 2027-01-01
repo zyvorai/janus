@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 ZyvorAI Labs Private Limited
+# Copyright 2027 ZyvorAI Labs Private Limited
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 """Run a Zyvor Janus FIFO simulation from the sample H100 cluster config."""
